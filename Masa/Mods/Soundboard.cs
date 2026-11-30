@@ -77,24 +77,29 @@ namespace Masa.Mods
         public static AudioSource LocalSource;
         public static void PlaySound(string name)
         {
+            CoroutineRunner.Coroutine(AssetTools.LoadAudioLocal(name, (AudioClip clip) =>
+            {
+                PlayClip(clip);
+            }));
+        }
+
+        public static void PlayClip(AudioClip clip)
+        {
             if (LocalSource != null)
             {
                 LocalSource.Stop();
                 GameObject.Destroy(LocalSource.gameObject);
             }
 
-            CoroutineRunner.Coroutine(AssetTools.LoadAudioLocal(name, (AudioClip clip) =>
+            LocalSource = Main.PlayOneShot2D(clip);
+            if (GorillaTagger.Instance.myRecorder != null)
             {
-                LocalSource = Main.PlayOneShot2D(clip);
-                if (GorillaTagger.Instance.myRecorder != null)
-                {
-                    GorillaTagger.Instance.myRecorder.SourceType = Recorder.InputSourceType.AudioClip;
-                    GorillaTagger.Instance.myRecorder.AudioClip = clip;
-                    GorillaTagger.Instance.myRecorder.RestartRecording(true);
+                GorillaTagger.Instance.myRecorder.SourceType = Recorder.InputSourceType.AudioClip;
+                GorillaTagger.Instance.myRecorder.AudioClip = clip;
+                GorillaTagger.Instance.myRecorder.RestartRecording(true);
 
-                    CoroutineRunner.Coroutine(NoLoop(clip.length));
-                }
-            }));
+                CoroutineRunner.Coroutine(NoLoop(clip.length));
+            }
 
             IEnumerator NoLoop(float duration)
             {

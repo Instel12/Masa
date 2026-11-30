@@ -150,6 +150,8 @@ namespace Masa.Menu
                 new Button { Category = Categories.Settings, Title = "Universal Home Button", Description = "Adds a button to go home wherever you are.", OneShot = false },
                 new Button { Category = Categories.Settings, Title = "Disable Notifications", Description = "Makes you not recieve notifications.", OneShot = false, EnableMethod =() => Notifications.Enabled = false, DisableMethod =() => Notifications.Enabled = true },
                 new Button { Category = Categories.Settings, Title = "Streamer Notifications", Description = "Makes your notifications only show on the VR view.", OneShot = false },
+                new Button { Category = Categories.Settings, Title = "Narrate Notifications", Description = "Reads your notifications with TTS.", OneShot = false },
+                new Button { Category = Categories.Settings, Title = "Serversided Narrate Notifications", Description = "Allows everyone to hear your narrated notifications.", OneShot = false },
 
                 new Button { Category = Categories.Settings, Title = "Custom Title", Description = "Makes the title the content of Gorilla Tag/Masa/CustomTitle.txt.", OneShot = false, EnableMethod =() => Main.UseCustomTitle = true, DisableMethod =() => Main.UseCustomTitle = false },
                 new Button { Category = Categories.Settings, Title = "Disable Custom MOTD", Description = "Returns the stock MOTD.", OneShot = false, EnableMethod =() => MOTDPatch.StockMOTD(), DisableMethod =() => MOTDPatch.CustomMOTD() },
@@ -293,6 +295,12 @@ namespace Masa.Menu
                 new Button { Category = Categories.Fun, Title = "Spaz Quest Score", Description = "Sets your quest score to random numbers.", OneShot = false, Method =() => Fun.SetQuestScore(Random.Range(0, 99999)) },
 
                 new Button { Category = Categories.Fun, Title = "Corrupt Textures", Description = "Makes the textures break in different ways every 10 seconds.", OneShot = false, Method =() => Fun.CorruptMode() },
+
+                new Button { Category = Categories.Fun, Title = "Narrate Player ID Gun", Description = "Uses TTS to inform the lobby about a player's ID.", OneShot = false, Method =() => Fun.NarrateIDGun() },
+                new Button { Category = Categories.Fun, Title = "Narrate Color Gun", Description = "Uses TTS to inform the lobby about a player's color code.", OneShot = false, Method =() => Fun.NarrateColorGun() },
+                new Button { Category = Categories.Fun, Title = "Narrate Creation Date Gun", Description = "Uses TTS to inform the lobby about a player's creation date.", OneShot = false, Method =() => Fun.NarrateCreationDateGun() },
+                new Button { Category = Categories.Fun, Title = "Narrate Turn Settings Gun", Description = "Uses TTS to inform the lobby about a player's turn settings.", OneShot = false, Method =() => Fun.NarrateTurnGun() },
+                new Button { Category = Categories.Fun, Title = "Narrate Estimate Birthday Gun", Description = "Uses TTS to inform the lobby about a player's estimated birthday.", OneShot = false, Method =() => Fun.NarrateBirthdayGun() },
                 #region Every Sound
                     new Button { Category = Categories.EverySound, Title = "Exit", Description = "Returns to Fun Mods.", OneShot = true, Method =() => LoadCategory(Categories.Fun) },
                 #endregion
@@ -336,6 +344,7 @@ namespace Masa.Menu
                 new Button { Category = Categories.General, Title = "Disable Tracker", Description = "Makes your game not contribute to the Masa Tracker.", OneShot = false, EnableMethod =() => Main.DisableTracker = true, DisableMethod =() => Main.DisableTracker = false },
                 new Button { Category = Categories.General, Title = "First Person View", Description = "Makes the desktop's camera show from the player's head position.", OneShot = false, EnableMethod =() => CineMachinePatch.FirstPersonView = true, DisableMethod =() => CineMachinePatch.FirstPersonView = false },
                 new Button { Category = Categories.General, Title = "Bypass K-ID", Description = "Allows you to access every feature even if you have age restrictions.", OneShot = false, EnableMethod =() => KIDPatch.Bypass = true, DisableMethod =() => KIDPatch.Bypass = false },
+                new Button { Category = Categories.General, Title = "Make Fist", Description = "Allows you to access every feature even if you have age restrictions.", OneShot = false, Method =() => General.MakeFist() },
             #endregion
             #region Overpowered
                 new Button { Category = Categories.Overpowered, Title = "Exit", Description = "Returns to the main menu.", OneShot = true, Method =() => LoadCategory(Categories.Main) },

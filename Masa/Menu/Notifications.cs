@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using GorillaLocomotion;
+using Masa.Classes;
 using TMPro;
 using UnityEngine;
+using Masa.Mods;
 
 namespace Masa.Menu
 {
@@ -71,11 +73,22 @@ namespace Masa.Menu
         {
             if (Enabled)
             {
+                string JustMessage = message.Substring(message.IndexOf("] ") + 2);
+
                 Notifications_.Add(new Notification
                 {
                     Message = message,
                     SendTime = Time.time
                 });
+
+                CoroutineRunner.Coroutine(Fun.NarrateText(JustMessage, (AudioClip Clip) =>
+                {
+                    if (Buttons.Buttans[Buttons.GetIndex("Narrate Notifications")].Enabled)
+                    {
+                        if (Buttons.Buttans[Buttons.GetIndex("Serversided Narrate Notifications")].Enabled) Soundboard.PlayClip(Clip);
+                        else Main.PlayOneShot2D(Clip);
+                    }
+                }));
                 //Main.PlayOneShot2D(Main.NotificationSound);
             }
         }

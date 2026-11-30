@@ -13,6 +13,7 @@ namespace Masa.Classes
         public int Index;
         public TextMeshPro Text;
         public Renderer Renderer;
+        public Renderer OutlineRenderer;
         public Renderer Star;
         public Main.ButtonFunction Function;
 
@@ -100,6 +101,7 @@ namespace Masa.Classes
                 {
                     Star.enabled = false;
                     Renderer.enabled = false;
+                    if (OutlineRenderer != null) OutlineRenderer.enabled = false;
                     Text.text = "";
                     ThisButton = null;
                     return;
@@ -111,12 +113,14 @@ namespace Masa.Classes
                 if (ThisButton == null)
                 {
                     Renderer.enabled = false;
+                    if (OutlineRenderer != null) OutlineRenderer.enabled = false;
                     Text.text = "";
                     Star.enabled = false;
                     return;
                 }
 
                 Renderer.enabled = true;
+                if (OutlineRenderer != null) OutlineRenderer.enabled = true;
                 Star.enabled = ThisButton.Favorite;
 
                 Text.text = ThisButton.Title;

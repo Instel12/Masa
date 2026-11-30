@@ -4,6 +4,7 @@ using ExitGames.Client.Photon;
 using GorillaLocomotion;
 using GorillaLocomotion.Climbing;
 using GorillaNetworking;
+using GorillaTag.Gravity;
 using Masa.Classes;
 using Masa.Menu;
 using Photon.Pun;
@@ -235,8 +236,8 @@ namespace Masa.Mods
         private static float pitch;
         public static void KeyboardFly()
         {
+            NoGravity();
             //GorillaTagger.Instance.rigidbody.linearVelocity = Vector3.up * 0.076f;
-            GorillaTagger.Instance.rigidbody.AddForce(-Physics.gravity * GorillaTagger.Instance.rigidbody.mass);
             GorillaTagger.Instance.rigidbody.linearVelocity = Vector3.zero;
 
             float speed = Keyboard.current.leftShiftKey.isPressed ? 0.15f : 0.1f;

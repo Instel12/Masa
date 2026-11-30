@@ -5,6 +5,11 @@ using GorillaLocomotion;
 using Photon.Pun;
 using UnityEngine.InputSystem;
 using GorillaTagScripts;
+using UnityEngine.Networking;
+using System;
+using Random = UnityEngine.Random;
+using System.Collections;
+using System.Collections.Generic;
 
 namespace Masa.Mods
 {
@@ -496,6 +501,134 @@ namespace Masa.Mods
             }
         }
 
+        public static Dictionary<string, AudioClip> TTSCache = new Dictionary<string, AudioClip>();
+        public static IEnumerator NarrateText(string text, Action<AudioClip> callback)
+        {
+            if (TTSCache.TryGetValue(text, out AudioClip cachedClip))
+            {
+                callback?.Invoke(cachedClip);
+                yield break;
+            }
 
+            string escapedText = System.Security.SecurityElement.Escape(text);
+            string json = "[{\"voiceId\":\"Microsoft US English (David)\"," + "\"ssml\":\"<speak version=\\\"1.0\\\" xml:lang=\\\"en-US\\\">" + escapedText + "</speak>\"}]";
+            string id;
+
+            using (UnityWebRequest request = new UnityWebRequest("https://support.readaloud.app/ttstool/createParts", "POST"))
+            {
+                byte[] body = System.Text.Encoding.UTF8.GetBytes(json);
+
+                request.uploadHandler = new UploadHandlerRaw(body);
+                request.downloadHandler = new DownloadHandlerBuffer();
+                request.SetRequestHeader("Content-Type", "application/json");
+
+                yield return request.SendWebRequest();
+                string response = request.downloadHandler.text;
+
+                id = response.Trim().TrimStart('[').TrimEnd(']').Trim('"');
+            }
+
+            using (UnityWebRequest request = UnityWebRequestMultimedia.GetAudioClip("https://support.readaloud.app/ttstool/getParts?q=" + UnityWebRequest.EscapeURL(id), AudioType.MPEG))
+            {
+                request.SetRequestHeader("Range", "bytes=0-");
+                yield return request.SendWebRequest();
+                AudioClip clip = DownloadHandlerAudioClip.GetContent(request);
+
+                callback?.Invoke(clip);
+            }
+        }
+
+        public static bool WaitNarrateGun = false;
+        public static void NarrateIDGun()
+        {
+            GunData Data = Main.DeployGun(true);
+
+            if (Data.Triggering)
+            {
+                if (!WaitNarrateGun)
+                {
+                    CoroutineRunner.Coroutine(NarrateText($"{Data.Rig.Creator.NickName}'s Player ID is {NetworkSystem.Instance.GetUserID(Data.Rig.Creator.ActorNumber)}", clip => Soundboard.PlayClip(clip)));
+                }
+                WaitNarrateGun = true;
+            }
+            else
+            {
+                WaitNarrateGun = false;
+            }
+        }
+
+        public static void NarrateCreationDateGun()
+        {
+            GunData Data = Main.DeployGun(true);
+
+            if (Data.Triggering)
+            {
+                if (!WaitNarrateGun)
+                {
+                    CoroutineRunner.Coroutine(NarrateText($"{Data.Rig.Creator.NickName}'s account was created on {Main.GetCreationDate(Data.Rig)}", clip => Soundboard.PlayClip(clip)));
+                }
+                WaitNarrateGun = true;
+            }
+            else
+            {
+                WaitNarrateGun = false;
+            }
+        }
+
+        public static void NarrateBirthdayGun()
+        {
+            GunData Data = Main.DeployGun(true);
+
+            if (Data.Triggering)
+            {
+                if (!WaitNarrateGun)
+                {
+                    string Date = Main.GetCreationDate(Data.Rig).Substring(0, Main.GetCreationDate(Data.Rig).Length - 6);
+                    if (Date.StartsWith("DEC 25") || Date.StartsWith("MAR 28") || Date.StartsWith("FEB 14") || Date.StartsWith("OCT 31"))
+                    {
+                        Notifications.SendNotification("[<color=red>Error</color>] Unable to estimate player's birthday.");
+                    }
+                    else
+                    {
+                        CoroutineRunner.Coroutine(NarrateText($"{Data.Rig.Creator.NickName}, this is only 50% accurate, but is your birthday {Date}?", clip => Soundboard.PlayClip(clip)));
+                    }
+                }
+                WaitNarrateGun = true;
+            }
+            else
+            {
+                WaitNarrateGun = false;
+            }
+        }
+
+        public static void NarrateColorGun()
+        {
+            GunData Data = Main.DeployGun(true);
+
+            if (Data.Triggering)
+            {
+                if (!WaitNarrateGun) CoroutineRunner.Coroutine(NarrateText($"{Data.Rig.Creator.NickName}'s color code is {Math.Round(Data.Rig.playerColor.r * 9)} {Math.Round(Data.Rig.playerColor.g * 9)} {Math.Round(Data.Rig.playerColor.b * 9)}", clip => Soundboard.PlayClip(clip)));
+                WaitNarrateGun = true;
+            }
+            else
+            {
+                WaitNarrateGun = false;
+            }
+        }
+
+        public static void NarrateTurnGun()
+        {
+            GunData Data = Main.DeployGun(true);
+
+            if (Data.Triggering)
+            {
+                if (!WaitNarrateGun) CoroutineRunner.Coroutine(NarrateText($"{Data.Rig.Creator.NickName}'s turn mode is {Main.GetTurnMode(Data.Rig)} at the speed {Main.GetTurnSpeed(Data.Rig)}", clip => Soundboard.PlayClip(clip)));
+                WaitNarrateGun = true;
+            }
+            else
+            {
+                WaitNarrateGun = false;
+            }
+        }
     }
 }

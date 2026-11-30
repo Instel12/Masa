@@ -152,5 +152,11 @@ namespace Masa.Mods
             BuilderSetManager.instance.OnLiveSetsUpdated.Invoke();
             BuilderSetManager.instance.OnOwnedSetsUpdated.Invoke();
         }
+
+        public static void MakeFist()
+        {
+            ControllerInputPoller.instance.rightControllerIndexFloat = 1f;
+            ControllerInputPoller.instance.rightControllerGripFloat = 1f;
+        }
     }
 }

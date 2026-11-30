@@ -395,9 +395,11 @@ namespace Masa.Menu
         {
             string RootPath = Path.Combine(Paths.GameRootPath, PluginInfo.Title);
             string SoundboardPath = Path.Combine(RootPath, "Soundboard");
+            string PluginsPath = Path.Combine(RootPath, "Plugins");
 
             Directory.CreateDirectory(RootPath);
             Directory.CreateDirectory(SoundboardPath);
+            Directory.CreateDirectory(PluginsPath);
             if (!File.Exists(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "CustomTitle.txt"))) File.WriteAllText(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "CustomTitle.txt"), "Custom Title");
             //if (!File.Exists(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "FavoriteMods.txt"))) File.WriteAllText(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "FavoriteMods.txt"), "");
         }
@@ -564,6 +566,7 @@ namespace Masa.Menu
                 Outline.transform.localPosition = Vector3.zero;
                 Outline.transform.localRotation = Quaternion.identity;
                 Outline.transform.localScale = new Vector3(1.01f, 1.01f, 0.99f);
+                driver.OutlineRenderer = Outline.GetComponent<Renderer>();
             }
         }
 
@@ -663,8 +666,7 @@ namespace Masa.Menu
                     string prefix = $"Shuffle:{btn.Title}:";
                     string savedShuffle = savedButtons.FirstOrDefault(x => x.StartsWith(prefix));
 
-                    if (savedShuffle != null &&
-                        int.TryParse(savedShuffle.Substring(prefix.Length), out int shuffleValue))
+                    if (int.TryParse(savedShuffle.Substring(prefix.Length), out int shuffleValue))
                     {
                         btn.ShuffleValue = Mathf.Clamp(shuffleValue, 0, btn.ShuffleValues.Count - 1);
                     }
@@ -997,6 +999,20 @@ namespace Masa.Menu
             src.Play();
             GameObject.Destroy(src, Clip.length + 0.1f);
             return src;
+        }
+
+        public static string GetTurnMode(VRRig rig)
+        {
+            Traverse turnType = Traverse.Create(rig).Field("turnType");
+
+            string turnTypeValue = (string)turnType.GetValue();
+            return turnTypeValue == "NONE" ? "NONE" : turnTypeValue;
+        }
+
+        public static string GetTurnSpeed(VRRig rig)
+        {
+            Traverse turnFactor = Traverse.Create(rig).Field("turnFactor");
+            return (string)turnFactor.GetValue();
         }
     }
 }
