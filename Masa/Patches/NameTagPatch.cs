@@ -19,6 +19,8 @@ namespace Masa.Patches
             }
             else if (Admin.MasaUsers.Contains(id)) nameBuilder += "\n<color=grey>[<color=green>Masa User</color>]</color>";
 
+            if (Social.IsUserBlocked(NetworkSystem.Instance.GetUserID(__instance.Creator.ActorNumber))) nameBuilder += "\n<color=grey>[<color=red>Blocked</color>]</color>";
+
             __instance.playerText1.text = nameBuilder;
             return false;
         }

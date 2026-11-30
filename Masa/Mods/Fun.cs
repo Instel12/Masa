@@ -10,6 +10,7 @@ using System;
 using Random = UnityEngine.Random;
 using System.Collections;
 using System.Collections.Generic;
+using GorillaNetworking;
 
 namespace Masa.Mods
 {
@@ -584,7 +585,7 @@ namespace Masa.Mods
                 if (!WaitNarrateGun)
                 {
                     string Date = Main.GetCreationDate(Data.Rig).Substring(0, Main.GetCreationDate(Data.Rig).Length - 6);
-                    if (Date.StartsWith("DEC 25") || Date.StartsWith("MAR 28") || Date.StartsWith("FEB 14") || Date.StartsWith("OCT 31"))
+                    if (Date.StartsWith("DEC 25") || Date.StartsWith("MAR 28") || Date.StartsWith("FEB 14") || Date.StartsWith("OCT 31") || Date.StartsWith("Load"))
                     {
                         Notifications.SendNotification("[<color=red>Error</color>] Unable to estimate player's birthday.");
                     }
@@ -623,6 +624,33 @@ namespace Masa.Mods
             if (Data.Triggering)
             {
                 if (!WaitNarrateGun) CoroutineRunner.Coroutine(NarrateText($"{Data.Rig.Creator.NickName}'s turn mode is {Main.GetTurnMode(Data.Rig)} at the speed {Main.GetTurnSpeed(Data.Rig)}", clip => Soundboard.PlayClip(clip)));
+                WaitNarrateGun = true;
+            }
+            else
+            {
+                WaitNarrateGun = false;
+            }
+        }
+
+        public static void NarrateCosmeticsGun()
+        {
+            GunData Data = Main.DeployGun(true);
+
+            if (Data.Triggering)
+            {
+                if (!WaitNarrateGun)
+                {
+                    string str = $"{Data.Rig.Creator.NickName} owns the following cosmetics: ";
+
+                    HashSet<string> cosmetics = PrivateManager.GetField<HashSet<string>>(Data.Rig, "_playerOwnedCosmetics");
+
+                    foreach (CosmeticsController.CosmeticItem itm in CosmeticsController.instance.allCosmetics)
+                    {
+                        if (cosmetics.Contains(itm.itemName)) str += CosmeticsController.instance.GetItemDisplayName(itm) + ", ";
+                    }
+
+                    CoroutineRunner.Coroutine(NarrateText(str, clip => Soundboard.PlayClip(clip)));
+                }
                 WaitNarrateGun = true;
             }
             else

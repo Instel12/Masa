@@ -19,6 +19,7 @@ using PlayFab;
 using UnityEngine.Networking;
 using System.Collections;
 using Masa.Patches;
+using Social = Masa.Mods.Social;
 
 namespace Masa.Menu
 {
@@ -175,13 +176,13 @@ namespace Masa.Menu
                 #endregion
                 #region Execute Mods
                 foreach (Button button in Buttons.Buttans)
+                {
+                    try
                     {
-                        try
-                        {
-                            if (button.Enabled) button.Method?.Invoke();
-                        }
-                        catch { }
+                        if (button.Enabled) button.Method?.Invoke();
                     }
+                    catch { }
+                }
 
                 if (PhotonNetwork.InRoom) LastRoom = PhotonNetwork.CurrentRoom.Name;
                 else AlreadyTrackedActors.Clear();
@@ -377,6 +378,7 @@ namespace Masa.Menu
 
             SetupFileSystem();
             LoadPrefs();
+            Social.LoadBlockedUsers();
             LoadFavorites();
 
             RefreshMods();
@@ -395,11 +397,9 @@ namespace Masa.Menu
         {
             string RootPath = Path.Combine(Paths.GameRootPath, PluginInfo.Title);
             string SoundboardPath = Path.Combine(RootPath, "Soundboard");
-            string PluginsPath = Path.Combine(RootPath, "Plugins");
 
             Directory.CreateDirectory(RootPath);
             Directory.CreateDirectory(SoundboardPath);
-            Directory.CreateDirectory(PluginsPath);
             if (!File.Exists(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "CustomTitle.txt"))) File.WriteAllText(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "CustomTitle.txt"), "Custom Title");
             //if (!File.Exists(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "FavoriteMods.txt"))) File.WriteAllText(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "FavoriteMods.txt"), "");
         }
@@ -1003,16 +1003,12 @@ namespace Masa.Menu
 
         public static string GetTurnMode(VRRig rig)
         {
-            Traverse turnType = Traverse.Create(rig).Field("turnType");
-
-            string turnTypeValue = (string)turnType.GetValue();
-            return turnTypeValue == "NONE" ? "NONE" : turnTypeValue;
+            return PrivateManager.GetField<string>(rig, "turnType");
         }
 
-        public static string GetTurnSpeed(VRRig rig)
+        public static int GetTurnSpeed(VRRig rig)
         {
-            Traverse turnFactor = Traverse.Create(rig).Field("turnFactor");
-            return (string)turnFactor.GetValue();
+            return PrivateManager.GetField<int>(rig, "turnFactor");
         }
     }
 }

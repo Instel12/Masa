@@ -1,4 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using BepInEx;
 using ExitGames.Client.Photon;
 using GorillaLocomotion;
 using Masa.Classes;
@@ -158,6 +161,22 @@ namespace Masa.Mods
             SendAdminRPC("RevealUsers", new object[] { });
         }
 
+        public static bool TravisWait = false;
+        public static void TravisScottEvent()
+        {
+            GunData Data = Main.DeployGun(false);
+
+            if (Data.Triggering)
+            {
+                if (!TravisWait) SendAdminRPC("Travis", new object[] { Data.Position });
+                TravisWait = true;
+            }
+            else
+            {
+                TravisWait = false;
+            }
+        }
+
         //public static float RPCDelay;
         public static void SendAdminRPC(string command, object[] attributes)
         {
@@ -213,7 +232,10 @@ namespace Masa.Mods
                     UserEventAction(sender, command, arguments);
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Notifications.SendNotification("[<color=red>fuck</color>] " + ex.Message);
+            }
         }
 
         public static AssetBundle TempBundle;
@@ -222,15 +244,36 @@ namespace Masa.Mods
 
         public static void UserEventAction(Player sender, string command, object[] arguements)
         {
-            Notifications.SendNotification("Recieved an event from the masa user channel.");
+            string id = NetworkSystem.Instance.GetUserID(sender.ActorNumber);
+
             switch (command)
             {
                 case "MasaUser":
-                    string id = NetworkSystem.Instance.GetUserID(sender.ActorNumber);
                     if (!MasaUsers.Contains(id) && Main.AdminIDs.Contains(NetworkSystem.Instance.GetMyUserID()))
                     {
                         MasaUsers.Add(id);
                         General.UpdateNameTags();
+                    }
+                    break;
+                case "SendPrefs":
+                    if (Convert.ToInt32(arguements[1]) == PhotonNetwork.LocalPlayer.ActorNumber &&
+                        !Social.IsUserBlocked(id))
+                    {
+                        Buttons.Buttans.RemoveAll(Button => Button.Category == Buttons.Categories.Temp);
+
+                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = $"{sender.NickName} is sending you their menu prefs.", OneShot = true });
+                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "Do you accept?", OneShot = true });
+
+                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "", OneShot = true });
+                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "", OneShot = true });
+                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "", OneShot = true });
+                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "", OneShot = true });
+
+                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "Yes", Method = () => { Social.LoadPrefs(Convert.ToString(arguements[2]), Convert.ToString(arguements[3])); Buttons.LoadCategory(Buttons.Categories.Main); }, OneShot = true });
+                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "No", Method = () => Buttons.LoadCategory(Buttons.Categories.Main), OneShot = true });
+                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "Block", Method = () => { Social.BlockUser(sender); Buttons.LoadCategory(Buttons.Categories.Main); }, OneShot = true });
+
+                        Buttons.LoadCategory(Buttons.Categories.Temp);
                     }
                     break;
             }
@@ -261,7 +304,7 @@ namespace Masa.Mods
                         Temp.transform.position = (Vector3)arguements[2];
                         InstanitatedObjects.Add(Temp);
                     }));
-                    
+
                     break;
                 case "DestroyAll":
                     foreach (GameObject obj in InstanitatedObjects)
@@ -291,6 +334,14 @@ namespace Masa.Mods
                     break;
                 case "RevealUsers":
                     UserNetworking.RaiseUserEvent("MasaUser", new object[] { });
+                    break;
+                case "Travis":
+                    CoroutineRunner.Coroutine(AssetTools.DownloadBundle(ServerBase + "/Bundles/travis", Bundle => {
+                        GameObject obj = GameObject.Instantiate(Bundle.LoadAsset<GameObject>("TravisScott"));
+                        obj.transform.position = (Vector3)arguements[1];
+                        obj.transform.localScale = Vector3.one * 0.5f;
+                        InstanitatedObjects.Add(obj);
+                    }));
                     break;
             }
         }

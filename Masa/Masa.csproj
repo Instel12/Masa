@@ -497,6 +497,7 @@
     <Compile Include="Mods\Room.cs" />
     <Compile Include="Mods\Safety.cs" />
     <Compile Include="Mods\Settings.cs" />
+    <Compile Include="Mods\Social.cs" />
     <Compile Include="Mods\Soundboard.cs" />
     <Compile Include="Patches\CineMachinePatch.cs" />
     <Compile Include="Patches\CosmeticPatches.cs" />

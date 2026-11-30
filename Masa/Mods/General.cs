@@ -158,5 +158,28 @@ namespace Masa.Mods
             ControllerInputPoller.instance.rightControllerIndexFloat = 1f;
             ControllerInputPoller.instance.rightControllerGripFloat = 1f;
         }
+
+        public static void SetupCosmeticBrowser()
+        {
+            Buttons.Buttans.Add(new Button { Category = Buttons.Categories.CosmeticBrowser, Title = $"Exit", Description = "Returns to the General mods.", OneShot = true, Method = () => General.ExitCosmeticBrowser() });
+            foreach (CosmeticsController.CosmeticItem Item in CosmeticsController.instance.allCosmetics)
+            {
+                if (Item.canTryOn) Buttons.Buttans.Add(new Button { Category = Buttons.Categories.CosmeticBrowser, Title = $"Add {CosmeticsController.instance.GetItemDisplayName(Item)} to Cart", OneShot = true, Method =() => CosmeticsController.instance.currentCart.Add(Item) });
+            }
+            Buttons.LoadCategory(Buttons.Categories.CosmeticBrowser);
+        }
+
+        public static void ExitCosmeticBrowser()
+        {
+            Buttons.LoadCategory(Buttons.Categories.General);
+            Buttons.Buttans.RemoveAll(button => button.Category == Buttons.Categories.CosmeticBrowser);
+        }
+
+        public static void ReplayTutorial()
+        {
+            Room.Disconnect();
+            Safety.RandomIdentity();
+            GTPlayer.Instance.TeleportTo(new Vector3(-140f, 28f, -102f), Quaternion.Euler(0f, 180f, 0f), false, false);
+        }
     }
 }

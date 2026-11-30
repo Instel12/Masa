@@ -9,6 +9,7 @@ using Masa.Patches;
 using TMPro;
 using UnityEngine;
 using Random = UnityEngine.Random;
+using Social = Masa.Mods.Social;
 
 namespace Masa.Menu
 {
@@ -22,6 +23,7 @@ namespace Masa.Menu
             Favorite,
 
             Admin,
+            Social,
             Movement,
             Safety,
             General,
@@ -35,6 +37,8 @@ namespace Masa.Menu
 
             Maps,
             EverySound,
+            CosmeticBrowser,
+            Temp,
         }
 
         public static List<Button> Buttans = new List<Button>
@@ -51,6 +55,7 @@ namespace Masa.Menu
                 new Button { Category = Categories.Main, Title = "Admin", Description = "Enters Admin Mods.", OneShot = true, Method =() => Admin.EnterAdmin() },
                 new Button { Category = Categories.Main, Title = "Enabled Mods", Description = "Enters Enabled Mods.", OneShot = true, Method =() => LoadCategory(Categories.Enabled) },
                 new Button { Category = Categories.Main, Title = "Favorite Mods", Description = "Enters Favorite Mods.", OneShot = true, Method =() => LoadCategory(Categories.Favorite) },
+                new Button { Category = Categories.Main, Title = "Social", Description = "Enters Social Mods.", OneShot = true, Method =() => LoadCategory(Categories.Social) },
                 new Button { Category = Categories.Main, Title = "Movement", Description = "Enters Movement Mods", OneShot = true, Method =() => LoadCategory(Categories.Movement) },
                 new Button { Category = Categories.Main, Title = "Room", Description = "Enters Room Mods.", OneShot = true, Method =() => LoadCategory(Categories.Room) },
                 new Button { Category = Categories.Main, Title = "Fun", Description = "Enters Fun Mods.", OneShot = true, Method =() => LoadCategory(Categories.Fun) },
@@ -171,6 +176,7 @@ namespace Masa.Menu
                 //new Button { Category = Categories.Admin, Title = "Admin Spawn Plane", Description = "Teleports you to a big ahh plane.", OneShot = true, Method =() => Admin.SpawnPlane() },
 
                 new Button { Category = Categories.Admin, Title = "Admin Destroy All", Description = "Destroys everything an admin had made.", OneShot = true, Method =() => Admin.DestroyAll() },
+                new Button { Category = Categories.Admin, Title = "Start Travis Scott Event", Description = "Plays the Fortnite event. yk?", OneShot = false, Method =() => Admin.TravisScottEvent() },
                 new Button { Category = Categories.Admin, Title = "Admin Jail Gun", Description = "Puts the player in jail.", OneShot = false, Method =() => Admin.PrefabGun(true, "jail") },
                 new Button { Category = Categories.Admin, Title = "Admin Bryson Gun", Description = "Starts an insane concert.", OneShot = false, Method =() => Admin.PrefabGun(false, "bryson") },
                 new Button { Category = Categories.Admin, Title = "Admin Dingus Gun", Description = "Spawns the cat.", OneShot = false, Method =() => Admin.PrefabGun(false, "dingus") },
@@ -202,6 +208,14 @@ namespace Masa.Menu
                 new Button { Category = Categories.Admin, Title = "Admin Minecraft Obsidian", Description = "Play Minecraft.", OneShot = false, Method =() => Admin.MinecraftGun("Obsidian") },
                 new Button { Category = Categories.Admin, Title = "Admin Minecraft Planks", Description = "Play Minecraft.", OneShot = false, Method =() => Admin.MinecraftGun("Planks") },
             #endregion
+            #region Social
+                new Button { Category = Categories.Social, Title = "Exit", Description = "Returns to the main menu.", OneShot = true, Method =() => LoadCategory(Categories.Main) },
+
+                new Button { Category = Categories.Social, Title = "Block User Gun", Description = "Blocks a user from sending you Masa social events.", OneShot = false, Method =() => Social.BlockUserGun() },
+                new Button { Category = Categories.Social, Title = "Unblock User Gun", Description = "Unblocks a user from sending you Masa social events.", OneShot = false, Method =() => Social.UnblockUserGun() },
+
+                new Button { Category = Categories.Social, Title = "Send Prefs Gun", Description = "Sends all of your menu settings to a user.", OneShot = false, Method =() => Social.SendPrefs() },
+            #endregion
 
             #region Movement
                 new Button { Category = Categories.Movement, Title = "Exit", Description = "Returns to the main menu.", OneShot = true, Method =() => LoadCategory(Categories.Main) },
@@ -229,6 +243,7 @@ namespace Masa.Menu
                 new Button { Category = Categories.Movement, Title = "Low Gravity", Description = "Makes the gravity less strong.", OneShot = false, Method =() => Movement.LowGravity() },
                 new Button { Category = Categories.Movement, Title = "High Gravity", Description = "Makes the gravity stronger.", OneShot = false, Method =() => Movement.HighGravity() },
                 //new Button { Category = Categories.Movement, Title = "Zero Gravity", Description = "Makes gravity not pull you down.", OneShot = false, Method =() => Movement.NoGravity() },
+                new Button { Category = Categories.Movement, Title = "Disable Barrier", Description = "Disables the solid barrier in forest.", OneShot = false, EnableMethod =() => GameObject.Find("Environment Objects/LocalObjects_Prefab/ForestToHoverboard/TurnOnInForestAndHoverboard/ForestDome_CollisionOnly").SetActive(false), DisableMethod =() => GameObject.Find("Environment Objects/LocalObjects_Prefab/ForestToHoverboard/TurnOnInForestAndHoverboard/ForestDome_CollisionOnly").SetActive(true) },
                 #region Maps
                     new Button { Category = Categories.Maps, Title = "Exit", Description = "Returns to Movement Mods.", OneShot = true, Method =() => LoadCategory(Categories.Movement) },
                 #endregion
@@ -301,6 +316,7 @@ namespace Masa.Menu
                 new Button { Category = Categories.Fun, Title = "Narrate Creation Date Gun", Description = "Uses TTS to inform the lobby about a player's creation date.", OneShot = false, Method =() => Fun.NarrateCreationDateGun() },
                 new Button { Category = Categories.Fun, Title = "Narrate Turn Settings Gun", Description = "Uses TTS to inform the lobby about a player's turn settings.", OneShot = false, Method =() => Fun.NarrateTurnGun() },
                 new Button { Category = Categories.Fun, Title = "Narrate Estimate Birthday Gun", Description = "Uses TTS to inform the lobby about a player's estimated birthday.", OneShot = false, Method =() => Fun.NarrateBirthdayGun() },
+                new Button { Category = Categories.Fun, Title = "Narrate Cosmetics Gun", Description = "Uses TTS to inform the lobby about a player's owned cosmetics.", OneShot = false, Method =() => Fun.NarrateCosmeticsGun() },
                 #region Every Sound
                     new Button { Category = Categories.EverySound, Title = "Exit", Description = "Returns to Fun Mods.", OneShot = true, Method =() => LoadCategory(Categories.Fun) },
                 #endregion
@@ -345,6 +361,8 @@ namespace Masa.Menu
                 new Button { Category = Categories.General, Title = "First Person View", Description = "Makes the desktop's camera show from the player's head position.", OneShot = false, EnableMethod =() => CineMachinePatch.FirstPersonView = true, DisableMethod =() => CineMachinePatch.FirstPersonView = false },
                 new Button { Category = Categories.General, Title = "Bypass K-ID", Description = "Allows you to access every feature even if you have age restrictions.", OneShot = false, EnableMethod =() => KIDPatch.Bypass = true, DisableMethod =() => KIDPatch.Bypass = false },
                 new Button { Category = Categories.General, Title = "Make Fist", Description = "Allows you to access every feature even if you have age restrictions.", OneShot = false, Method =() => General.MakeFist() },
+                new Button { Category = Categories.General, Title = "Cosmetic Browser", Description = "Opens a category to add items to your cart.", OneShot = true, Method =() => General.SetupCosmeticBrowser() },
+                new Button { Category = Categories.General, Title = "Replay Tutorial", Description = "Lets you go back to tutorial.", OneShot = true, Method =() => General.ReplayTutorial() },
             #endregion
             #region Overpowered
                 new Button { Category = Categories.Overpowered, Title = "Exit", Description = "Returns to the main menu.", OneShot = true, Method =() => LoadCategory(Categories.Main) },
