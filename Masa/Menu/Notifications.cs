@@ -73,6 +73,8 @@ namespace Masa.Menu
         {
             if (Enabled)
             {
+                //if (Notifications_.Exists(n => n.Message == message)) return;
+
                 string JustMessage = message.Substring(message.IndexOf("] ") + 2);
 
                 Notifications_.Add(new Notification
@@ -89,7 +91,11 @@ namespace Masa.Menu
                         else Main.PlayOneShot2D(Clip);
                     }
                 }));
-                //Main.PlayOneShot2D(Main.NotificationSound);
+
+                CoroutineRunner.Coroutine(AssetTools.LoadSoundFromURL(PluginInfo.URL + "/Sounds/" + Settings.SoundBase + "/Notification.mp3", (AudioClip Clip) =>
+                {
+                    if (Clip != null) Main.PlayOneShot2D(Clip);
+                }));
             }
         }
 

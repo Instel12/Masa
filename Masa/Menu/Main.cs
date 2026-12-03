@@ -49,12 +49,10 @@ namespace Masa.Menu
 
         public static AssetBundle MainBundle;
         public static TMP_FontAsset MenuFont;
-        public static AudioClip NotificationSound;
         public static Shader ChamsShader;
         public static Material BreadMaterial;
         public static Material SelectMaterial;
         public static Material StarMaterial;
-        public static Shader ToonShader;
 
         public static Material CrystalMaterial;
         public static bool CrystalMenu;
@@ -292,6 +290,11 @@ namespace Masa.Menu
         {
             if (CurrentMenu != null)
             {
+                CoroutineRunner.Coroutine(AssetTools.LoadSoundFromURL(PluginInfo.URL + "/Sounds/" + Settings.SoundBase + "/Close.mp3", (AudioClip Clip) =>
+                {
+                    if (Clip != null) Main.PlayOneShot2D(Clip);
+                }));
+
                 CurrentMenu.AddComponent<Rigidbody>().AddForce(HandState.velocityTracker.GetAverageVelocity(true, 0), ForceMode.Impulse);
                 GameObject.Destroy(CurrentMenu.gameObject, 5f);
                 CurrentMenu = null;
@@ -319,6 +322,7 @@ namespace Masa.Menu
         public static bool HasInit;
         public static void Init()
         {
+            #region Server
             WebLib.Request("https://raw.githubusercontent.com/Instel12/CurrentServer/refs/heads/main/url", (string output) =>
             {
                 BackendURL = output.Trim();
@@ -350,28 +354,40 @@ namespace Masa.Menu
                 });
             });
 
-            GameObject.DontDestroyOnLoad(new GameObject().AddComponent<UI>());
+            IEnumerator CheckDebug()
+            {
+                using (UnityWebRequest request = UnityWebRequest.Get("http://127.0.0.1:1294"))
+                {
+                    request.timeout = 5;
+                    yield return request.SendWebRequest();
+
+                    if (request.result == UnityWebRequest.Result.Success)
+                    {
+                        PluginInfo.URL = "http://127.0.0.1:1294/Server";
+                        Notifications.SendNotification("[<color=yellow>Warning!</color>] Switched to debug server. I think you know what you're doing tho.");
+                    }
+                }
+            }
+            CoroutineRunner.Coroutine(CheckDebug());
+            #endregion
+            #region Callbacks
             PhotonNetwork.NetworkingClient.EventReceived += Admin.EventReceived;
             PhotonNetwork.NetworkingClient.EventReceived += EventReceived;
             PhotonNetwork.NetworkingClient.EventReceived += Movement.ReceivePlatform;
 
+            NetworkSystem.Instance.OnPlayerJoined += OnJoin;
+            NetworkSystem.Instance.OnPlayerLeft += OnLeave;
+            #endregion
+            #region Asset Bundles (Mostly Legacy)
             MainBundle = AssetTools.LoadBundle("Masa/Resources/masa");
 
             MenuFont = MainBundle.LoadAsset<TMP_FontAsset>("Minecraft SDF");
-            NotificationSound = MainBundle.LoadAsset<AudioClip>("Ding");
             ChamsShader = MainBundle.LoadAsset<Shader>("TMP_SDF Overlay");
             BreadMaterial = MainBundle.LoadAsset<Material>("Bread");
             SelectMaterial = MainBundle.LoadAsset<Material>("Select");
             StarMaterial = MainBundle.LoadAsset<Material>("Star");
-            ToonShader = MainBundle.LoadAsset<Shader>("Toon");
-
-            NetworkSystem.Instance.OnPlayerJoined += OnJoin;
-            NetworkSystem.Instance.OnPlayerLeft += OnLeave;
-
-            WhiteSquareLol = new Texture2D(1, 1);
-            WhiteSquareLol.SetPixel(0, 0, Color.white);
-            WhiteSquareLol.Apply();
-
+            #endregion
+            #region Init Mods
             Movement.InitMaps();
             Soundboard.Refresh();
             Fun.SetupEverySoundSpam();
@@ -383,10 +399,18 @@ namespace Masa.Menu
 
             RefreshMods();
             Boards.InitBoards();
-
+            Admin.PreCacheAdminStuff();
+            #endregion
+            #region Other Shi
             CrystalMaterial = GameObject.Find("Environment Objects/LocalObjects_Prefab/ForestToCave/C_Crystal_Chunk").GetComponent<Renderer>().material;
-
             if (Buttons.Buttans[Buttons.GetIndex("Auto Download Emotes")].Enabled) Emotes.Download();
+
+            WhiteSquareLol = new Texture2D(1, 1);
+            WhiteSquareLol.SetPixel(0, 0, Color.white);
+            WhiteSquareLol.Apply();
+
+            GameObject.DontDestroyOnLoad(new GameObject().AddComponent<UI>());
+            #endregion
 
             Notifications.SendNotification($"[<color=blue>Sup!</color>] Thank you for downloading the {PluginInfo.Title} Menu!");
 
@@ -401,7 +425,6 @@ namespace Masa.Menu
             Directory.CreateDirectory(RootPath);
             Directory.CreateDirectory(SoundboardPath);
             if (!File.Exists(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "CustomTitle.txt"))) File.WriteAllText(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "CustomTitle.txt"), "Custom Title");
-            //if (!File.Exists(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "FavoriteMods.txt"))) File.WriteAllText(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "FavoriteMods.txt"), "");
         }
 
         public static GameObject CurrentMenu;
@@ -413,6 +436,11 @@ namespace Masa.Menu
         {
             if (CurrentMenu == null)
             {
+                CoroutineRunner.Coroutine(AssetTools.LoadSoundFromURL(PluginInfo.URL + "/Sounds/" + Settings.SoundBase + "/Open.mp3", (AudioClip Clip) =>
+                {
+                    if (Clip != null) Main.PlayOneShot2D(Clip);
+                }));
+
                 CurrentMenu = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 CurrentMenu.GetComponent<Collider>().enabled = false;
                 CurrentMenu.transform.localScale = new Vector3(MenuWidth, 0.35f, 0.01f);
@@ -663,18 +691,22 @@ namespace Masa.Menu
             {
                 if (btn.ShuffleValues != null && btn.ShuffleValues.Count > 0)
                 {
-                    string prefix = $"Shuffle:{btn.Title}:";
-                    string savedShuffle = savedButtons.FirstOrDefault(x => x.StartsWith(prefix));
-
-                    if (int.TryParse(savedShuffle.Substring(prefix.Length), out int shuffleValue))
+                    try
                     {
-                        btn.ShuffleValue = Mathf.Clamp(shuffleValue, 0, btn.ShuffleValues.Count - 1);
+                        string prefix = $"Shuffle:{btn.Title}:";
+                        string savedShuffle = savedButtons.FirstOrDefault(x => x.StartsWith(prefix));
+
+                        if (int.TryParse(savedShuffle.Substring(prefix.Length), out int shuffleValue))
+                        {
+                            btn.ShuffleValue = Mathf.Clamp(shuffleValue, 0, btn.ShuffleValues.Count - 1);
+                        }
+
+                        btn.Note = btn.ShuffleValues.Keys.ElementAt(btn.ShuffleValue);
+
+                        object value = btn.ShuffleValues.Values.ElementAt(btn.ShuffleValue).Invoke();
+                        btn.ShuffleAction?.Invoke(value);
                     }
-
-                    btn.Note = btn.ShuffleValues.Keys.ElementAt(btn.ShuffleValue);
-
-                    object value = btn.ShuffleValues.Values.ElementAt(btn.ShuffleValue).Invoke();
-                    btn.ShuffleAction?.Invoke(value);
+                    catch { }
                 }
 
                 btn.Enabled = savedButtons.Contains(btn.Title);

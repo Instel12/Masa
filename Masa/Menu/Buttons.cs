@@ -133,11 +133,39 @@ namespace Masa.Menu
                         { "Insane", () => 1f },
                     }
                 },
+                new Button { Category = Categories.Settings, Title = "Shuffle Anti Cheat Notification", Description = "Changes who the anti cheat notified for.", ShuffleValue = 1, ShuffleAction = value => Settings.ShuffleAntiCheatNotify(value),
+                    ShuffleValues = new Dictionary<string, Func<object>>
+                    {
+                        { "Nothing", () => 0 },
+                        { "Self", () => 1 },
+                        { "Others", () => 2 },
+                        { "All", () => 3 },
+                    }
+                },
+                new Button { Category = Categories.Settings, Title = "Shuffle Menu Sounds", Description = "Changes the menu's sounds when you do stuff.", ShuffleValue = 0, ShuffleAction = value => Settings.ShuffleSounds(value),
+                    ShuffleValues = new Dictionary<string, Func<object>>
+                    {
+                        { "Default", () => "idk" },
+                        { "AOL", () => "AOL" },
+                        { "Oculus", () => "Oculus" },
+                        { "Windows 7", () => "Windows7" },
+                        { "Fortnite", () => "Fortnite" },
+                        { "Baldi", () => "Baldi" },
+                        { "Jeffy", () => "Jeffy" },
+                    }
+                },
+                new Button { Category = Categories.Settings, Title = "Shuffle Menu Thickness", Description = "Changes the menu's thickness.", ShuffleValue = 0, ShuffleAction = value => Main.MenuWidth = (float)value,
+                    ShuffleValues = new Dictionary<string, Func<object>>
+                    {
+                        { "Default", () => 0.3f },
+                        { "Thick", () => 0.4f },
+                        { "Thin", () => 0.25f },
+                        { "CaseOh", () => 0.75f },
+                    }
+                },
 
                 new Button { Category = Categories.Settings, Title = "Left Hand Menu", Description = "Puts the menu in your left hand.", OneShot = false, EnableMethod =() => Main.LeftHandMenu = true, DisableMethod =() => Main.LeftHandMenu = false },
-                new Button { Category = Categories.Settings, Title = "Thick Menu", Description = "Makes the menu wider.", OneShot = false, EnableMethod =() => Main.MenuWidth = 0.4f, DisableMethod =() => Main.MenuWidth = 0.3f },
-                new Button { Category = Categories.Settings, Title = "Medium Menu", Description = "Makes the menu wider.", OneShot = false, EnableMethod =() => Main.MenuWidth = 0.3f, DisableMethod =() => Main.MenuWidth = 0.3f },
-                new Button { Category = Categories.Settings, Title = "Thin Menu", Description = "Makes the menu thin.", OneShot = false, EnableMethod =() => Main.MenuWidth = 0.25f, DisableMethod =() => Main.MenuWidth = 0.3f },
+
                 new Button { Category = Categories.Settings, Title = "Lerp Menu", Description = "Makes the menu's position smooth.", OneShot = false, EnableMethod =() => Main.SmoothMode = true, DisableMethod =() => Main.SmoothMode = false },
                 new Button { Category = Categories.Settings, Title = "Crystal Menu", OneShot = false, Description = "Makes all menu materials like a crystal from the Caves map.", EnableMethod =() => Main.CrystalMenu = true, DisableMethod =() => Main.CrystalMenu =  false },
                 new Button { Category = Categories.Settings, Title = "Disable Disconnect Button", Description = "Removes the disconnect button.", OneShot = false, EnableMethod =() => Main.DisableDisconnectButton = true, DisableMethod =() => Main.DisableDisconnectButton =  false },

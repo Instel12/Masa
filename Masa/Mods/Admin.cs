@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using BepInEx;
@@ -14,8 +15,36 @@ namespace Masa.Mods
 {
     class Admin
     {
-        public static string ServerBase = "https://instel12.github.io/MasaAdmin";
         public static string NotAdminError = "[<color=red>Error!</color>] You're not an admin.";
+        public static string[] PreCache = new string[]
+        {
+            "brainage",
+            "bryson",
+            "dingus",
+            "jail",
+            "minecraft",
+            "poop",
+            "theplane",
+            "travis",
+        };
+
+        public static void PreCacheAdminStuff()
+        {
+            CoroutineRunner.Coroutine(DoIt());
+
+            IEnumerator DoIt()
+            {
+                foreach (string str in PreCache)
+                {
+                    try
+                    {
+                        CoroutineRunner.Coroutine(AssetTools.DownloadBundle(PluginInfo.URL + "/Admin/" + str, null));
+                    }
+                    catch { }
+                    yield return new WaitForSeconds(2f);
+                }
+            }
+        }
 
         public static void EnterAdmin()
         {
@@ -296,7 +325,7 @@ namespace Masa.Mods
                     if (sender.ActorNumber != PhotonNetwork.LocalPlayer.ActorNumber) GTPlayer.Instance.TeleportTo((Vector3)arguements[1], Quaternion.identity, false, true);
                     break;
                 case "ClonePrefab":
-                    CoroutineRunner.Coroutine(AssetTools.DownloadBundle(ServerBase + "/Bundles/" + (string)arguements[1], bundle =>
+                    CoroutineRunner.Coroutine(AssetTools.DownloadBundle(PluginInfo.URL + "/Admin/" + (string)arguements[1], bundle =>
                     {
                         TempBundle = bundle;
 
@@ -314,7 +343,7 @@ namespace Masa.Mods
                     InstanitatedObjects.Clear();
                     break;
                 case "Minecraft":
-                    CoroutineRunner.Coroutine(AssetTools.DownloadBundle(ServerBase + "/Bundles/minecraft", bundle =>
+                    CoroutineRunner.Coroutine(AssetTools.DownloadBundle(PluginInfo.URL + "/Admin/minecraft", bundle =>
                     {
                         TempBundle = bundle;
 
@@ -336,7 +365,7 @@ namespace Masa.Mods
                     UserNetworking.RaiseUserEvent("MasaUser", new object[] { });
                     break;
                 case "Travis":
-                    CoroutineRunner.Coroutine(AssetTools.DownloadBundle(ServerBase + "/Bundles/travis", Bundle => {
+                    CoroutineRunner.Coroutine(AssetTools.DownloadBundle(PluginInfo.URL + "/Admin/travis", Bundle => {
                         GameObject obj = GameObject.Instantiate(Bundle.LoadAsset<GameObject>("TravisScott"));
                         obj.transform.position = (Vector3)arguements[1];
                         obj.transform.localScale = Vector3.one * 0.5f;

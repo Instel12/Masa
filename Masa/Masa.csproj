@@ -513,10 +513,12 @@
     <Compile Include="Patches\RankedPatch.cs" />
     <Compile Include="Patches\Safety\AnticheatPatch.cs" />
     <Compile Include="Patches\Safety\AntiRPCIncrement.cs" />
+    <Compile Include="Patches\Safety\HWIDPatch.cs" />
     <Compile Include="Patches\Safety\PlayfabNamePatch.cs" />
     <Compile Include="Patches\Safety\RigPatches.cs" />
     <Compile Include="Patches\Safety\RPCPatch.cs" />
     <Compile Include="Patches\PrimitivePatch.cs" />
+    <Compile Include="Patches\Safety\TelementaryPatch.cs" />
     <Compile Include="Patches\SlidePatch.cs" />
     <Compile Include="Patches\SubscriptionPatch.cs" />
     <Compile Include="Patches\TMPPatch.cs" />

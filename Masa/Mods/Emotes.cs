@@ -83,7 +83,7 @@ namespace Masa.Mods
             Buttons.Buttans[buttonIndex].Method = null;
             Buttons.Buttans[buttonIndex].Title = "Downloading";
 
-            CoroutineRunner.Coroutine(AssetTools.DownloadBundle("https://instel12.github.io/MasaAdmin/fn", (AssetBundle bundle) =>
+            CoroutineRunner.Coroutine(AssetTools.DownloadBundle(PluginInfo.URL + "/Other/fn", (AssetBundle bundle) =>
             {
                 Bundle = bundle;
                 Buttons.Buttans.Remove(Buttons.Buttans[buttonIndex]);

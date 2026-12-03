@@ -23,8 +23,48 @@ namespace Masa.Classes
             return bundle;
         }
 
+        public static Dictionary<string, object> AssetCache = new Dictionary<string, object>();
+
+        public static T LoadAsset<T>(AssetBundle bundle, string assetName) where T : UnityEngine.Object
+        {
+            if (AssetCache.ContainsKey(assetName)) return (T)AssetCache[assetName];
+
+            T asset = bundle.LoadAsset<T>(assetName);
+            AssetCache.Add(assetName, asset);
+
+            return asset;
+        }
+
+        public static Dictionary<string, AudioClip> SoundCache = new Dictionary<string, AudioClip>();
+
+        public static IEnumerator LoadSoundFromURL(string url, Action<AudioClip> callback)
+        {
+            if (SoundCache.TryGetValue(url, out AudioClip cachedClip))
+            {
+                callback?.Invoke(cachedClip);
+                yield break;
+            }
+
+            using (UnityWebRequest request = UnityWebRequestMultimedia.GetAudioClip(url, AudioType.UNKNOWN))
+            {
+                yield return request.SendWebRequest();
+
+                if (request.result != UnityWebRequest.Result.Success)
+                {
+                    callback?.Invoke(null);
+                    yield break;
+                }
+
+                AudioClip clip = DownloadHandlerAudioClip.GetContent(request);
+
+                SoundCache[url] = clip;
+
+                callback?.Invoke(clip);
+            }
+        }
+
         private static Dictionary<string, AssetBundle> BundleCache = new Dictionary<string, AssetBundle>();
-        public static IEnumerator DownloadBundle(string url, Action<AssetBundle> callback)
+        public static IEnumerator DownloadBundle(string url, Action<AssetBundle> callback, bool notify = false)
         {
             if (BundleCache.TryGetValue(url, out AssetBundle cachedBundle))
             {
@@ -34,13 +74,13 @@ namespace Masa.Classes
 
             using (UnityWebRequest request = UnityWebRequest.Get(url))
             {
-                Notifications.SendNotification("[<color=blue>Asset Bundle</color>] Downloading bundle...");
+                if (notify) Notifications.SendNotification("[<color=blue>Asset Bundle</color>] Downloading bundle...");
 
                 yield return request.SendWebRequest();
 
                 if (request.result != UnityWebRequest.Result.Success)
                 {
-                    callback.Invoke(null);
+                    callback?.Invoke(null);
                     yield break;
                 }
 
@@ -52,13 +92,13 @@ namespace Masa.Classes
 
                 if (bundle == null)
                 {
-                    Notifications.SendNotification("[<color=red>Darn</color>] Failed to load bundle!");
-                    callback.Invoke(null);
+                    if (notify) Notifications.SendNotification("[<color=red>Darn</color>] Failed to load bundle!");
+                    callback?.Invoke(null);
                     yield break;
                 }
 
                 BundleCache[url] = bundle;
-                callback.Invoke(bundle);
+                callback?.Invoke(bundle);
             }
         }
 
