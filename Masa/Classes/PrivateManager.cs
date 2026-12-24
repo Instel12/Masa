@@ -41,5 +41,11 @@ namespace Masa.Classes
         {
             return obj.GetType().GetMethod(methodName, BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
         }
+
+        public static T GetStaticField<T>(Type type, string fieldName)
+        {
+            FieldInfo field = type?.GetField(fieldName, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+            return (T)field.GetValue(null);
+        }
     }
 }

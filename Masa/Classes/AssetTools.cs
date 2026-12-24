@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
-using BepInEx;
 using Masa.Menu;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -113,7 +112,7 @@ namespace Masa.Classes
                 yield break;
             }
 
-            string filePath = Path.Combine(Paths.GameRootPath, PluginInfo.Title, "Soundboard", fileName);
+            string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PluginInfo.Title, "Soundboard", fileName);
             string url = $"file://{filePath}";
 
             var handler = new DownloadHandlerAudioClip(url, AudioType.UNKNOWN);

@@ -19,11 +19,17 @@ namespace Masa.Classes
 
         private Button ThisButton;
 
+        public static bool UseInteractor = false;
+
         void OnTriggerEnter(Collider other)
         {
-            if (other.gameObject == Main.Pointer)
+            if (UseInteractor)
             {
-                Press();
+                if (other.gameObject.GetComponent<GorillaTriggerColliderHandIndicator>()) Press();
+            }
+            else
+            {
+                if (other.gameObject == Main.Pointer) Press();
             }
         }
 

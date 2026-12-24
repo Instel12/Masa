@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
-using BepInEx;
 using ExitGames.Client.Photon;
 using GorillaLocomotion;
 using Masa.Classes;
@@ -286,7 +284,7 @@ namespace Masa.Mods
                     break;
                 case "SendPrefs":
                     if (Convert.ToInt32(arguements[1]) == PhotonNetwork.LocalPlayer.ActorNumber &&
-                        !Social.IsUserBlocked(id))
+                        !Players.IsUserBlocked(id))
                     {
                         Buttons.Buttans.RemoveAll(Button => Button.Category == Buttons.Categories.Temp);
 
@@ -298,9 +296,9 @@ namespace Masa.Mods
                         Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "", OneShot = true });
                         Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "", OneShot = true });
 
-                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "Yes", Method = () => { Social.LoadPrefs(Convert.ToString(arguements[2]), Convert.ToString(arguements[3])); Buttons.LoadCategory(Buttons.Categories.Main); }, OneShot = true });
+                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "Yes", Method = () => { Players.LoadPrefs(Convert.ToString(arguements[2]), Convert.ToString(arguements[3])); Buttons.LoadCategory(Buttons.Categories.Main); }, OneShot = true });
                         Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "No", Method = () => Buttons.LoadCategory(Buttons.Categories.Main), OneShot = true });
-                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "Block", Method = () => { Social.BlockUser(sender); Buttons.LoadCategory(Buttons.Categories.Main); }, OneShot = true });
+                        Buttons.Buttans.Add(new Button { Category = Buttons.Categories.Temp, Title = "Block", Method = () => { Players.BlockUser(sender); Buttons.LoadCategory(Buttons.Categories.Main); }, OneShot = true });
 
                         Buttons.LoadCategory(Buttons.Categories.Temp);
                     }

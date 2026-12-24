@@ -4,7 +4,7 @@ using ExitGames.Client.Photon;
 using GorillaLocomotion;
 using GorillaLocomotion.Climbing;
 using GorillaNetworking;
-using GorillaTag.Gravity;
+using Masa.Patches;
 using Masa.Classes;
 using Masa.Menu;
 using Photon.Pun;
@@ -17,11 +17,12 @@ namespace Masa.Mods
 {
     class Movement
     {
+        public static float FlySpeed = 0.1f;
         public static void Fly()
         {
             if (ControllerInputPoller.instance.rightControllerPrimaryButton)
             {
-                GTPlayer.Instance.transform.position += GTPlayer.Instance.RightHand.controllerTransform.up * -0.1f;
+                GTPlayer.Instance.transform.position += GTPlayer.Instance.RightHand.controllerTransform.up * -FlySpeed;
                 GorillaTagger.Instance.rigidbody.linearVelocity = Vector3.zero;
             }
         }
@@ -236,11 +237,10 @@ namespace Masa.Mods
         private static float pitch;
         public static void KeyboardFly()
         {
-            NoGravity();
-            //GorillaTagger.Instance.rigidbody.linearVelocity = Vector3.up * 0.076f;
+            GravityPatch.Enabled = true;
             GorillaTagger.Instance.rigidbody.linearVelocity = Vector3.zero;
 
-            float speed = Keyboard.current.leftShiftKey.isPressed ? 0.15f : 0.1f;
+            float speed = (Keyboard.current.leftShiftKey.isPressed ? 1.5f : 1f) * FlySpeed;
 
             if (Keyboard.current.wKey.isPressed) GTPlayer.Instance.transform.position += GTPlayer.Instance.headCollider.transform.forward * speed;
             if (Keyboard.current.sKey.isPressed) GTPlayer.Instance.transform.position -= GTPlayer.Instance.headCollider.transform.forward * speed;
@@ -262,6 +262,18 @@ namespace Masa.Mods
 
                 Camera.main.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
             }
+        }
+
+        public static void BarkFly()
+        {
+            GorillaTagger.Instance.rigidbody.linearVelocity = Vector3.zero;
+
+            Vector3 forward = GTPlayer.Instance.bodyCollider.transform.forward.X_Z();
+            Vector3 right = GTPlayer.Instance.bodyCollider.transform.right.X_Z();
+            Vector3 input = new Vector3(ControllerInputPoller.instance.leftControllerPrimary2DAxis.x, ControllerInputPoller.instance.rightControllerPrimary2DAxis.y, ControllerInputPoller.instance.leftControllerPrimary2DAxis.y) * FlySpeed;
+            Vector3 diff = input.x * right + input.y * Vector3.up + input.z * forward;
+
+            GTPlayer.Instance.transform.position += diff;
         }
 
         public static void InitMaps()
@@ -330,7 +342,8 @@ namespace Masa.Mods
 
         public static void NoGravity()
         {
-            GorillaTagger.Instance.rigidbody.AddForce(-Physics.gravity * GorillaTagger.Instance.rigidbody.mass);
+            GravityPatch.Enabled = true;
+            GorillaTagger.Instance.rigidbody.AddForce(-Physics.gravity);
         }
     }
 }

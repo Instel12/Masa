@@ -11,7 +11,6 @@ using GorillaNetworking;
 using ExitGames.Client.Photon;
 using Photon.Realtime;
 using System;
-using BepInEx;
 using System.IO;
 using System.Linq;
 using PlayFab.ClientModels;
@@ -19,7 +18,7 @@ using PlayFab;
 using UnityEngine.Networking;
 using System.Collections;
 using Masa.Patches;
-using Social = Masa.Mods.Social;
+using Players = Masa.Mods.Players;
 
 namespace Masa.Menu
 {
@@ -101,9 +100,15 @@ namespace Masa.Menu
 
         public static VRRig GhostRig;
 
+        public static RenderTexture SpectatorTexture;
+        public static GameObject SpectatorObject;
+        public static Camera SpectatorCamera;
+        public static VRRig SpectatingRig;
+
         public enum ButtonFunction
         {
             Mod,
+            Keyboard,
             Disconnect,
 
             NextPage,
@@ -121,13 +126,13 @@ namespace Masa.Menu
                 if (!HasInit) Init();
                 HandleMenu();
 
-                if (!File.Exists(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "CustomTitle.txt")))
+                if (!File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PluginInfo.Title, "CustomTitle.txt")))
                 {
                     SetupFileSystem();
                 }
                 else
                 {
-                    CustomTitle = File.ReadAllLines(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "CustomTitle.txt"))[0];
+                    CustomTitle = File.ReadAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PluginInfo.Title, "CustomTitle.txt"))[0];
                 }
                 #endregion
                 #region Ghost Rig
@@ -188,8 +193,16 @@ namespace Masa.Menu
                 Notifications.Update();
                 Boards.UpdateBoards();
                 Emotes.Update();
+                General.UpdateNameTags();
 
-                if (!Buttons.Buttans[Buttons.GetIndex("Disable Custom MOTD")].Enabled) MOTDPatch.Body.text = $"Thank you for choosing {PluginInfo.Title}!\n\nIf you use your head and your menu is up to date, you should be fine.\nAll mods: {Buttons.Buttans.Count}\nVersion: {PluginInfo.Version}\n\n<color=red>Nothing that happens to you while using this menu is on me.</color>\n\nStatus: {Main.MenuStatus}";
+                if (Buttons.CurrentCategory != Buttons.Categories.Temp) SpectatingRig = null;
+
+                if (!Buttons.Buttans[Buttons.GetIndex("Disable Custom MOTD")].Enabled)
+                {
+                    MOTDPatch.Body.text = $"Thank you for choosing {PluginInfo.Title}!\n\nIf you use your head and your menu is up to date, you should be fine.\nAll mods: {Buttons.Buttans.Count}\nVersion: {PluginInfo.Version}\n\n<color=red>Nothing that happens to you while using this menu is on me.</color>\n\nStatus: {Main.MenuStatus}";
+                }
+
+                if (UI.Instance == null) GameObject.DontDestroyOnLoad(new GameObject().AddComponent<UI>());
                 #endregion
                 #region Tracker
                 if (Time.time > LastTrackerSend && TrackerQueue.Count != 0)
@@ -227,6 +240,9 @@ namespace Masa.Menu
             if (MenuButton)
             {
                 CreateMenu();
+                CreateSpectator();
+
+                if (SpectatingRig != null) SpectatorCamera.transform.position = SpectatingRig.headMesh.transform.position - Vector3.forward;
 
                 Vector3 targetPosition = HandState.controllerTransform.position;
 
@@ -255,10 +271,13 @@ namespace Masa.Menu
                     CurrentMenu.transform.rotation = Camera.allCameras[1].transform.rotation;
                 }
 
-                Pointer.transform.position = OtherHandState.controllerTransform.position;
-                Pointer.transform.rotation = OtherHandState.controllerTransform.rotation;
-                Pointer.transform.Rotate(90, 0, 0);
-                Pointer.transform.position += Pointer.transform.forward * 0.1f;
+                if (!ButtonDriver.UseInteractor)
+                {
+                    Pointer.transform.position = OtherHandState.controllerTransform.position;
+                    Pointer.transform.rotation = OtherHandState.controllerTransform.rotation;
+                    Pointer.transform.Rotate(90, 0, 0);
+                    Pointer.transform.position += Pointer.transform.forward * 0.1f;
+                }
 
                 string originalTitle = UseCustomTitle ? CustomTitle : PluginInfo.Title;
                 string tempTitle = AnimatedTitle ? originalTitle.Substring(0, (int)Mathf.PingPong(Time.time * 3f, originalTitle.Length + 1)) : originalTitle;
@@ -298,9 +317,64 @@ namespace Masa.Menu
                 CurrentMenu.AddComponent<Rigidbody>().AddForce(HandState.velocityTracker.GetAverageVelocity(true, 0), ForceMode.Impulse);
                 GameObject.Destroy(CurrentMenu.gameObject, 5f);
                 CurrentMenu = null;
+                SpectatorObject = null;
             }
 
             if (Pointer != null) GameObject.Destroy(Pointer);
+        }
+
+        public static void CreateSpectator()
+        {
+            if (SpectatorTexture == null)
+            {
+                SpectatorTexture = new RenderTexture(1080, 1080, 24);
+                SpectatorTexture.Create();
+            }
+
+            if (SpectatorCamera == null)
+            {
+                SpectatorCamera = new GameObject("SpectatorCamera").AddComponent<Camera>();
+                SpectatorCamera.targetTexture = SpectatorTexture;
+            }
+
+            if (VRRigCache.ActiveRigs.Contains(SpectatingRig) && CurrentMenu != null)
+            {
+                if (SpectatorObject == null)
+                {
+                    SpectatorObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+
+                    SpectatorObject.transform.SetParent(CurrentMenu.transform, false);
+                    SpectatorObject.transform.localPosition = new Vector3(0, 1.05f, -0.5f);
+                    SpectatorObject.transform.localScale = new Vector3(1, 0.7f, 1);
+                    SpectatorObject.transform.localRotation = Quaternion.Euler(0, 180, 0);
+
+                    SpectatorObject.GetComponent<Collider>().enabled = false;
+
+                    Renderer renderer = SpectatorObject.GetComponent<Renderer>();
+                    renderer.material.color = Color.white;
+                    renderer.material.mainTexture = SpectatorTexture;
+
+                    if (Settings.CurrentTheme.OutlineMenu)
+                    {
+                        GameObject Outline = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        Outline.GetComponent<Collider>().enabled = false;
+                        Outline.GetComponent<Renderer>().material.color = Settings.CurrentTheme.OutlineColor;
+
+                        Outline.transform.SetParent(SpectatorObject.transform, false);
+                        Outline.transform.localPosition = Vector3.zero;
+                        Outline.transform.localRotation = Quaternion.identity;
+                        Outline.transform.localScale = new Vector3(1.01f, 1.01f, 0.99f);
+                    }
+                }
+            }
+            else
+            {
+                if (SpectatorObject != null)
+                {
+                    GameObject.Destroy(SpectatorObject);
+                    SpectatorObject = null;
+                }
+            }
         }
 
         static void Prefix()
@@ -394,7 +468,7 @@ namespace Masa.Menu
 
             SetupFileSystem();
             LoadPrefs();
-            Social.LoadBlockedUsers();
+            Players.LoadBlockedUsers();
             LoadFavorites();
 
             RefreshMods();
@@ -408,8 +482,6 @@ namespace Masa.Menu
             WhiteSquareLol = new Texture2D(1, 1);
             WhiteSquareLol.SetPixel(0, 0, Color.white);
             WhiteSquareLol.Apply();
-
-            GameObject.DontDestroyOnLoad(new GameObject().AddComponent<UI>());
             #endregion
 
             Notifications.SendNotification($"[<color=blue>Sup!</color>] Thank you for downloading the {PluginInfo.Title} Menu!");
@@ -419,12 +491,12 @@ namespace Masa.Menu
 
         public static void SetupFileSystem()
         {
-            string RootPath = Path.Combine(Paths.GameRootPath, PluginInfo.Title);
+            string RootPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PluginInfo.Title);
             string SoundboardPath = Path.Combine(RootPath, "Soundboard");
 
             Directory.CreateDirectory(RootPath);
             Directory.CreateDirectory(SoundboardPath);
-            if (!File.Exists(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "CustomTitle.txt"))) File.WriteAllText(Path.Combine(Paths.GameRootPath, PluginInfo.Title, "CustomTitle.txt"), "Custom Title");
+            if (!File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PluginInfo.Title, "CustomTitle.txt"))) File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PluginInfo.Title, "CustomTitle.txt"), "Custom Title");
         }
 
         public static GameObject CurrentMenu;
@@ -492,7 +564,7 @@ namespace Masa.Menu
                 CurrentMenu.transform.localScale = new Vector3(MenuWidth, 0.35f, 0.01f) * MenuScale;
             }
 
-            if (Pointer == null)
+            if (Pointer == null && !ButtonDriver.UseInteractor)
             {
                 Pointer = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 Pointer.GetComponent<Renderer>().material.shader = Shader.Find("GUI/Text Shader");
@@ -667,7 +739,7 @@ namespace Masa.Menu
                 if (btn.ShuffleValues != null) saveFile += $"Shuffle:{btn.Title}:{btn.ShuffleValue}\n";
             }
 
-            string filePath = Path.Combine(Paths.GameRootPath, PluginInfo.Title, "EnabledMods.txt");
+            string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PluginInfo.Title, "EnabledMods.txt");
 
             Directory.CreateDirectory(Path.GetDirectoryName(filePath));
             File.WriteAllText(filePath, saveFile);
@@ -677,7 +749,7 @@ namespace Masa.Menu
 
         public static void LoadPrefs()
         {
-            string filePath = Path.Combine(Paths.GameRootPath, PluginInfo.Title, "EnabledMods.txt");
+            string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PluginInfo.Title, "EnabledMods.txt");
 
             if (!File.Exists(filePath))
             {
@@ -718,7 +790,7 @@ namespace Masa.Menu
 
         public static void SaveFavorites()
         {
-            string filePath = Path.Combine(Paths.GameRootPath, PluginInfo.Title, "FavoriteMods.txt");
+            string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PluginInfo.Title, "FavoriteMods.txt");
 
             string saveFile = "# This file is pretty open to be edited.\n# It's kinda useless to edit this file, but you can if you want to.\n\n";
 
@@ -733,7 +805,7 @@ namespace Masa.Menu
 
         public static void LoadFavorites()
         {
-            string filePath = Path.Combine(Paths.GameRootPath, PluginInfo.Title, "FavoriteMods.txt");
+            string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PluginInfo.Title, "FavoriteMods.txt");
             if (!File.Exists(filePath)) return;
             
             string[] savedButtons = File.ReadAllLines(filePath);
@@ -870,6 +942,8 @@ namespace Masa.Menu
             {
                 rig.GetCosmeticsPlayFabCatalogData(CheckCosmetics);
             }
+
+            Players.RefreshPlayerList();
         }
 
         public static void CheckCosmetics()
@@ -913,6 +987,7 @@ namespace Masa.Menu
         public static void OnLeave(NetPlayer player)
         {
             Notifications.SendNotification($"[<color=red>Leave</color>] {player.NickName} has left.");
+            Players.RefreshPlayerList();
         }
 
         public static float ColorAndStuffDelay = 0f;
@@ -1041,6 +1116,24 @@ namespace Masa.Menu
         public static int GetTurnSpeed(VRRig rig)
         {
             return PrivateManager.GetField<int>(rig, "turnFactor");
+        }
+
+        public static string WaveColor(Color Color1, Color Color2, string String, float speed = 1)
+        {
+            string result = "";
+            for (int i = 0; i < String.Length; i++)
+            {
+                float t = Mathf.PingPong(Time.time * speed - i * 0.1f, 1f);
+                Color color = Color.Lerp(Color1, Color2, t);
+                string hexColor = ColorUtility.ToHtmlStringRGB(color);
+                result += $"<color=#{hexColor}>{String[i]}</color>";
+            }
+            return result;
+        }
+
+        public static VRRig Rig(this Player player)
+        {
+            return VRRigCache.ActiveRigs.Where(rig => rig.Creator.ActorNumber == player.ActorNumber).FirstOrDefault();
         }
     }
 }

@@ -5,6 +5,7 @@ using Masa.Classes;
 using Masa.Menu;
 using Masa.Patches;
 using Photon.Pun;
+using Photon.Voice.PUN.UtilityScripts;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static GorillaNetworking.CosmeticsController;
@@ -180,6 +181,27 @@ namespace Masa.Mods
             Room.Disconnect();
             Safety.RandomIdentity();
             GTPlayer.Instance.TeleportTo(new Vector3(-140f, 28f, -102f), Quaternion.Euler(0f, 180f, 0f), false, false);
+        }
+
+        public static int TargetHertz = 90;
+
+        public static void CapHertz()
+        {
+            Application.targetFrameRate = TargetHertz;
+        }
+
+        public static void StartEvent()
+        {
+            GorillaEventAnimationController Event = GameObject.FindFirstObjectByType<GorillaEventAnimationController>();
+            if (Event != null)
+            {
+                Notifications.SendNotification("[<color=green>Event</color>] Event started. (i think)");
+                Event.StartPlaying();
+            }
+            else
+            {
+                Notifications.SendNotification("[<color=red>Event</color>] No event found!");
+            }
         }
     }
 }

@@ -20,7 +20,7 @@
     <DebugSymbols>false</DebugSymbols>
     <DebugType>none</DebugType>
     <Optimize>false</Optimize>
-    <OutputPath>C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\BepInEx\plugins\</OutputPath>
+    <OutputPath>..\..\..\..\..\..\Program Files %28x86%29\Steam\steamapps\common\Gorilla Tag\BepInEx\plugins\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
@@ -34,10 +34,6 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="0Harmony">
-      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\BepInEx\core\0Harmony.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
     <!-- <Reference Include="AsmResolver, Version=5.5.1.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\BepInEx.AssemblyPublicizer.MSBuild.0.4.3\lib\net472\AsmResolver.dll</HintPath>
       <Private>False</Private>
@@ -54,12 +50,16 @@
       <HintPath>..\packages\BepInEx.AssemblyPublicizer.MSBuild.0.4.3\lib\net472\AsmResolver.PE.File.dll</HintPath>
       <Private>False</Private>
     </Reference> -->
+    <Reference Include="0Harmony">
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\ConeCore\0Harmony.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Assembly-CSharp">
       <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\Gorilla Tag_Data\Managed\Assembly-CSharp.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="BepInEx">
-      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\BepInEx\core\BepInEx.dll</HintPath>
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\ConeCore\BepInEx.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <!-- <Reference Include="BepInEx.AssemblyPublicizer, Version=0.4.3.0, Culture=neutral, processorArchitecture=MSIL">
@@ -70,20 +70,13 @@
       <HintPath>..\packages\BepInEx.AssemblyPublicizer.MSBuild.0.4.3\lib\net472\BepInEx.AssemblyPublicizer.MSBuild.dll</HintPath>
       <Private>False</Private>
     </Reference> -->
-    <Reference Include="Cinemachine">
-      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\Gorilla Tag_Data\Managed\Cinemachine.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="MelonLoader">
-      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\MelonLoader.dll</HintPath>
+    <Reference Include="Masa, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\ConePlugins\Masa.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Photon3Unity3D">
       <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\Gorilla Tag_Data\Managed\Photon3Unity3D.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="PhotonChat">
-      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\Gorilla Tag_Data\Managed\PhotonChat.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="PhotonRealtime">
@@ -299,10 +292,6 @@
       <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\Gorilla Tag_Data\Managed\UnityEngine.PhysicsModule.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="UnityEngine.ProfilerModule">
-      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\Gorilla Tag_Data\Managed\UnityEngine.ProfilerModule.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
     <Reference Include="UnityEngine.PropertiesModule">
       <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag\Gorilla Tag_Data\Managed\UnityEngine.PropertiesModule.dll</HintPath>
       <Private>False</Private>
@@ -471,6 +460,7 @@
   <ItemGroup>
     <Compile Include="Bootstrap\BepInEx.cs" />
     <Compile Include="Bootstrap\MelonLoader.cs" />
+    <Compile Include="Bootstrap\SharpMonoInjector.cs" />
     <Compile Include="Classes\AssetTools.cs" />
     <Compile Include="Classes\Button.cs" />
     <Compile Include="Classes\ButtonDriver.cs" />
@@ -497,11 +487,12 @@
     <Compile Include="Mods\Room.cs" />
     <Compile Include="Mods\Safety.cs" />
     <Compile Include="Mods\Settings.cs" />
-    <Compile Include="Mods\Social.cs" />
+    <Compile Include="Mods\Players.cs" />
     <Compile Include="Mods\Soundboard.cs" />
     <Compile Include="Patches\CineMachinePatch.cs" />
     <Compile Include="Patches\CosmeticPatches.cs" />
     <Compile Include="Patches\DearLemmingPatch.cs" />
+    <Compile Include="Patches\GravityPatch.cs" />
     <Compile Include="Patches\HandTapPatch.cs" />
     <Compile Include="Patches\KIDPatch.cs" />
     <Compile Include="Patches\LeavePatch.cs" />

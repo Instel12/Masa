@@ -11,6 +11,9 @@ using Random = UnityEngine.Random;
 using System.Collections;
 using System.Collections.Generic;
 using GorillaNetworking;
+using System.Runtime.CompilerServices;
+using PlayFab.MultiplayerModels;
+using static UnityEngine.Analytics.IAnalytic;
 
 namespace Masa.Mods
 {
@@ -31,41 +34,44 @@ namespace Masa.Mods
 
             if (CopyingRig != null)
             {
-                SetGhost(true);
-
-                VRRig.LocalRig.enabled = false;
-
-                VRRig.LocalRig.transform.position = CopyingRig.syncPos;
-                VRRig.LocalRig.transform.rotation = CopyingRig.syncRotation;
-
-                VRRig.LocalRig.leftHand.rigTarget.transform.position = CopyingRig.leftHand.rigTarget.transform.position;
-                VRRig.LocalRig.rightHand.rigTarget.transform.position = CopyingRig.rightHand.rigTarget.transform.position;
-
-                VRRig.LocalRig.leftHand.rigTarget.transform.rotation = CopyingRig.leftHand.rigTarget.transform.rotation;
-                VRRig.LocalRig.rightHand.rigTarget.transform.rotation = CopyingRig.rightHand.rigTarget.transform.rotation;
-
-                VRRig.LocalRig.leftIndex.calcT = CopyingRig.leftIndex.calcT;
-                VRRig.LocalRig.leftMiddle.calcT = CopyingRig.leftMiddle.calcT;
-                VRRig.LocalRig.leftThumb.calcT = CopyingRig.leftThumb.calcT;
-
-                VRRig.LocalRig.leftIndex.LerpFinger(1f, false);
-                VRRig.LocalRig.leftMiddle.LerpFinger(1f, false);
-                VRRig.LocalRig.leftThumb.LerpFinger(1f, false);
-        
-                VRRig.LocalRig.rightIndex.calcT = CopyingRig.rightIndex.calcT;
-                VRRig.LocalRig.rightMiddle.calcT = CopyingRig.rightMiddle.calcT;
-                VRRig.LocalRig.rightThumb.calcT = CopyingRig.rightThumb.calcT;
-        
-                VRRig.LocalRig.rightIndex.LerpFinger(1f, false);
-                VRRig.LocalRig.rightMiddle.LerpFinger(1f, false);
-                VRRig.LocalRig.rightThumb.LerpFinger(1f, false);
-
-                VRRig.LocalRig.head.rigTarget.transform.rotation = CopyingRig.head.rigTarget.transform.rotation;
+                CopyRig(CopyingRig);
             }
             else
             {
-                SetGhost(false);
+                VRRig.LocalRig.enabled = true;
             }
+        }
+
+        public static void CopyRig(VRRig rig)
+        {
+            VRRig.LocalRig.enabled = false;
+
+            VRRig.LocalRig.transform.position = rig.syncPos;
+            VRRig.LocalRig.transform.rotation = rig.syncRotation;
+
+            VRRig.LocalRig.leftHand.rigTarget.transform.position = rig.leftHand.rigTarget.transform.position;
+            VRRig.LocalRig.rightHand.rigTarget.transform.position = rig.rightHand.rigTarget.transform.position;
+
+            VRRig.LocalRig.leftHand.rigTarget.transform.rotation = rig.leftHand.rigTarget.transform.rotation;
+            VRRig.LocalRig.rightHand.rigTarget.transform.rotation = rig.rightHand.rigTarget.transform.rotation;
+
+            VRRig.LocalRig.leftIndex.calcT = rig.leftIndex.calcT;
+            VRRig.LocalRig.leftMiddle.calcT = rig.leftMiddle.calcT;
+            VRRig.LocalRig.leftThumb.calcT = rig.leftThumb.calcT;
+
+            VRRig.LocalRig.leftIndex.LerpFinger(1f, false);
+            VRRig.LocalRig.leftMiddle.LerpFinger(1f, false);
+            VRRig.LocalRig.leftThumb.LerpFinger(1f, false);
+
+            VRRig.LocalRig.rightIndex.calcT = rig.rightIndex.calcT;
+            VRRig.LocalRig.rightMiddle.calcT = rig.rightMiddle.calcT;
+            VRRig.LocalRig.rightThumb.calcT = rig.rightThumb.calcT;
+
+            VRRig.LocalRig.rightIndex.LerpFinger(1f, false);
+            VRRig.LocalRig.rightMiddle.LerpFinger(1f, false);
+            VRRig.LocalRig.rightThumb.LerpFinger(1f, false);
+
+            VRRig.LocalRig.head.rigTarget.transform.rotation = rig.head.rigTarget.transform.rotation;
         }
 
         public static bool GhostWait;
@@ -101,12 +107,6 @@ namespace Masa.Mods
 
             VRRig.LocalRig.enabled = !InInvis;
             if (InInvis) VRRig.LocalRig.transform.position = Vector3.one * 9999f;
-        }
-
-        public static void SetGhost(bool Enabled)
-        {
-            if (GorillaTagger.Instance.offlineVRRig != null) GorillaTagger.Instance.offlineVRRig.enabled = !Enabled;
-            if (VRRig.LocalRig != null) VRRig.LocalRig.enabled = !Enabled;
         }
 
         public static float UnLagTime;
@@ -356,7 +356,12 @@ namespace Masa.Mods
                 else rig = null;
             }
 
-            if (rig != null) SplashWater(rig.transform.position - rig.transform.up * 0.4f + rig.transform.forward * 0.15f, Quaternion.identity, 5, Random.Range(0, 1) == 1);
+            if (rig != null) CumRig(rig);
+        }
+
+        public static void CumRig(VRRig rig)
+        {
+            SplashWater(rig.transform.position - rig.transform.up * 0.4f + rig.transform.forward * 0.15f, Quaternion.identity, 5, Random.Range(0, 1) == 1);
         }
 
         public static void SplashGun()
@@ -548,7 +553,7 @@ namespace Masa.Mods
             {
                 if (!WaitNarrateGun)
                 {
-                    CoroutineRunner.Coroutine(NarrateText($"{Data.Rig.Creator.NickName}'s Player ID is {NetworkSystem.Instance.GetUserID(Data.Rig.Creator.ActorNumber)}", clip => Soundboard.PlayClip(clip)));
+                    NarrateID(Data.Rig);
                 }
                 WaitNarrateGun = true;
             }
@@ -557,6 +562,7 @@ namespace Masa.Mods
                 WaitNarrateGun = false;
             }
         }
+        public static void NarrateID(VRRig rig) => CoroutineRunner.Coroutine(NarrateText($"{rig.Creator.NickName}'s Player ID is {NetworkSystem.Instance.GetUserID(rig.Creator.ActorNumber)}", clip => Soundboard.PlayClip(clip)));
 
         public static void NarrateCreationDateGun()
         {
@@ -566,7 +572,7 @@ namespace Masa.Mods
             {
                 if (!WaitNarrateGun)
                 {
-                    CoroutineRunner.Coroutine(NarrateText($"{Data.Rig.Creator.NickName}'s account was created on {Main.GetCreationDate(Data.Rig)}", clip => Soundboard.PlayClip(clip)));
+                    NarrateCreationDate(Data.Rig);
                 }
                 WaitNarrateGun = true;
             }
@@ -575,6 +581,7 @@ namespace Masa.Mods
                 WaitNarrateGun = false;
             }
         }
+        public static void NarrateCreationDate(VRRig rig) => CoroutineRunner.Coroutine(NarrateText($"{rig.Creator.NickName}'s account was created on {Main.GetCreationDate(rig)}", clip => Soundboard.PlayClip(clip)));
 
         public static void NarrateBirthdayGun()
         {
@@ -584,21 +591,25 @@ namespace Masa.Mods
             {
                 if (!WaitNarrateGun)
                 {
-                    string Date = Main.GetCreationDate(Data.Rig).Substring(0, Main.GetCreationDate(Data.Rig).Length - 6);
-                    if (Date.StartsWith("DEC 25") || Date.StartsWith("MAR 28") || Date.StartsWith("FEB 14") || Date.StartsWith("OCT 31") || Date.StartsWith("Load"))
-                    {
-                        Notifications.SendNotification("[<color=red>Error</color>] Unable to estimate player's birthday.");
-                    }
-                    else
-                    {
-                        CoroutineRunner.Coroutine(NarrateText($"{Data.Rig.Creator.NickName}, this is only 50% accurate, but is your birthday {Date}?", clip => Soundboard.PlayClip(clip)));
-                    }
+                    NarrateBirthday(Data.Rig);
                 }
                 WaitNarrateGun = true;
             }
             else
             {
                 WaitNarrateGun = false;
+            }
+        }
+        public static void NarrateBirthday(VRRig rig)
+        {
+            string Date = Main.GetCreationDate(rig).Substring(0, Main.GetCreationDate(rig).Length - 6);
+            if (Date.StartsWith("DEC 25") || Date.StartsWith("MAR 28") || Date.StartsWith("FEB 14") || Date.StartsWith("OCT 31") || Date.StartsWith("Load"))
+            {
+                Notifications.SendNotification("[<color=red>Error</color>] Unable to estimate player's birthday.");
+            }
+            else
+            {
+                CoroutineRunner.Coroutine(NarrateText($"{rig.Creator.NickName}, this is only 50% accurate, but is your birthday {Date}?", clip => Soundboard.PlayClip(clip)));
             }
         }
 
@@ -608,7 +619,7 @@ namespace Masa.Mods
 
             if (Data.Triggering)
             {
-                if (!WaitNarrateGun) CoroutineRunner.Coroutine(NarrateText($"{Data.Rig.Creator.NickName}'s color code is {Math.Round(Data.Rig.playerColor.r * 9)} {Math.Round(Data.Rig.playerColor.g * 9)} {Math.Round(Data.Rig.playerColor.b * 9)}", clip => Soundboard.PlayClip(clip)));
+                if (!WaitNarrateGun) NarrateColor(Data.Rig);
                 WaitNarrateGun = true;
             }
             else
@@ -616,6 +627,7 @@ namespace Masa.Mods
                 WaitNarrateGun = false;
             }
         }
+        public static void NarrateColor(VRRig rig) => CoroutineRunner.Coroutine(NarrateText($"{rig.Creator.NickName}'s color code is {Math.Round(rig.playerColor.r * 9)} {Math.Round(rig.playerColor.g * 9)} {Math.Round(rig.playerColor.b * 9)}", clip => Soundboard.PlayClip(clip)));
 
         public static void NarrateTurnGun()
         {
@@ -623,7 +635,7 @@ namespace Masa.Mods
 
             if (Data.Triggering)
             {
-                if (!WaitNarrateGun) CoroutineRunner.Coroutine(NarrateText($"{Data.Rig.Creator.NickName}'s turn mode is {Main.GetTurnMode(Data.Rig)} at the speed {Main.GetTurnSpeed(Data.Rig)}", clip => Soundboard.PlayClip(clip)));
+                if (!WaitNarrateGun) NarrateTurn(Data.Rig);
                 WaitNarrateGun = true;
             }
             else
@@ -631,6 +643,7 @@ namespace Masa.Mods
                 WaitNarrateGun = false;
             }
         }
+        public static void NarrateTurn(VRRig rig) => CoroutineRunner.Coroutine(NarrateText($"{rig.Creator.NickName}'s turn mode is {Main.GetTurnMode(rig)} at the speed {Main.GetTurnSpeed(rig)}", clip => Soundboard.PlayClip(clip)));
 
         public static void NarrateCosmeticsGun()
         {
@@ -640,22 +653,36 @@ namespace Masa.Mods
             {
                 if (!WaitNarrateGun)
                 {
-                    string str = $"{Data.Rig.Creator.NickName} owns the following cosmetics: ";
-
-                    HashSet<string> cosmetics = PrivateManager.GetField<HashSet<string>>(Data.Rig, "_playerOwnedCosmetics");
-
-                    foreach (CosmeticsController.CosmeticItem itm in CosmeticsController.instance.allCosmetics)
-                    {
-                        if (cosmetics.Contains(itm.itemName)) str += CosmeticsController.instance.GetItemDisplayName(itm) + ", ";
-                    }
-
-                    CoroutineRunner.Coroutine(NarrateText(str, clip => Soundboard.PlayClip(clip)));
+                    NarrateCosmetics(Data.Rig);
                 }
                 WaitNarrateGun = true;
             }
             else
             {
                 WaitNarrateGun = false;
+            }
+        }
+
+        public static void NarrateCosmetics(VRRig rig)
+        {
+            string str = $"{rig.Creator.NickName} owns the following cosmetics: ";
+
+            HashSet<string> cosmetics = PrivateManager.GetField<HashSet<string>>(rig, "_playerOwnedCosmetics");
+
+            foreach (CosmeticsController.CosmeticItem itm in CosmeticsController.instance.allCosmetics)
+            {
+                if (cosmetics.Contains(itm.itemName)) str += CosmeticsController.instance.GetItemDisplayName(itm) + ", ";
+            }
+
+            CoroutineRunner.Coroutine(NarrateText(str, clip => Soundboard.PlayClip(clip)));
+        }
+
+        public static void MakeStupid()
+        {
+            foreach (VRRig rig in VRRigCache.ActiveRigs)
+            {
+                rig.GetComponent<GorillaMouthFlap>().EnableLeafBlower();
+                PrivateManager.SetField(rig.GetComponent<GorillaEyeExpressions>(), "overrideUV", PrivateManager.GetField<Vector2>(rig.GetComponent<GorillaEyeExpressions>(), "ScreamUV"));
             }
         }
     }

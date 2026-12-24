@@ -1,6 +1,8 @@
 ﻿using HarmonyLib;
 using Masa.Menu;
 using Masa.Mods;
+using UnityEngine;
+using Players = Masa.Mods.Players;
 
 namespace Masa.Patches
 {
@@ -14,12 +16,12 @@ namespace Masa.Patches
 
             if (Admin.PublicAdmins.Contains(id))
             {
-                if (Main.OwnerIDs.Contains(id)) nameBuilder += "\n<color=grey>[<color=yellow>Masa Owner</color>]</color>";
-                else if (Main.AdminIDs.Contains(id)) nameBuilder += "\n<color=grey>[<color=red>Masa Admin</color>]</color>";
+                if (Main.OwnerIDs.Contains(id)) nameBuilder += $"\n<color=grey>[{Main.WaveColor(Color.black, Color.yellow, "Masa Owner")}]</color>";
+                else if (Main.AdminIDs.Contains(id)) nameBuilder += $"\n<color=grey>[{Main.WaveColor(Color.black, Color.red, "Masa Admin")}]</color>";
             }
-            else if (Admin.MasaUsers.Contains(id)) nameBuilder += "\n<color=grey>[<color=green>Masa User</color>]</color>";
+            else if (Admin.MasaUsers.Contains(id)) nameBuilder += $"\n<color=grey>[{Main.WaveColor(Color.black, Color.darkGray, "Masa User")}]</color>";
 
-            if (Social.IsUserBlocked(NetworkSystem.Instance.GetUserID(__instance.Creator.ActorNumber))) nameBuilder += "\n<color=grey>[<color=red>Blocked</color>]</color>";
+            if (Players.IsUserBlocked(NetworkSystem.Instance.GetUserID(__instance.Creator.ActorNumber))) nameBuilder += "\n<color=grey>[<color=red>Blocked</color>]</color>";
 
             __instance.playerText1.text = nameBuilder;
             return false;

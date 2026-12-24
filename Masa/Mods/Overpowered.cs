@@ -1,6 +1,10 @@
-﻿using GorillaGameModes;
+﻿using ExitGames.Client.Photon;
+using GorillaGameModes;
+using GorillaTag;
 using Masa.Classes;
 using Masa.Menu;
+using Photon.Pun;
+using Photon.Realtime;
 using UnityEngine;
 
 namespace Masa.Mods
@@ -138,6 +142,19 @@ namespace Masa.Mods
             else
             {
                 Notifications.SendNotification($"[<color=red>Error</color>] You don't have ownership of the grey zone. You most likely need to be master.");
+            }
+        }
+
+        public static void LagPlayer(Player player = null)
+        {
+            if (NetworkSystem.Instance.IsMasterClient)
+            {
+                Hashtable hashtable = new Hashtable();
+
+                hashtable[(byte)0] = -1;
+
+                if (player == null) PhotonNetwork.NetworkingClient.OpRaiseEvent(207, hashtable, null, SendOptions.SendReliable);
+                else PhotonNetwork.NetworkingClient.OpRaiseEvent(207, hashtable, new RaiseEventOptions { TargetActors = new int[] { player.ActorNumber } }, SendOptions.SendReliable);
             }
         }
     }

@@ -27,6 +27,7 @@ namespace Masa.Patches
             Body.characterSpacing = 0;
             Main.RegisterTMP(Header);
             Main.RegisterTMP(Body);
+
             Header.text = PluginInfo.Title;
         }
 
